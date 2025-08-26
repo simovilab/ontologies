@@ -1,0 +1,134 @@
+# Example INSERT and UPDATE queries for the ontology
+
+PREFIX : <http://example.org/ontology#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# 1. Insert a new person
+INSERT DATA {
+    :jane rdf:type :Person ;
+          :hasName "Jane Smith" ;
+          :hasAge 28 ;
+          :hasEmail "jane.smith@example.com" .
+}
+
+# 2. Insert a new organization
+INSERT DATA {
+    :techCorp rdf:type :Organization ;
+              :hasName "Tech Corporation" ;
+              :foundedYear "2010"^^xsd:gYear .
+}
+
+# 3. Insert a new location
+INSERT DATA {
+    :sanFrancisco rdf:type :Location ;
+                  :hasName "San Francisco" .
+}
+
+# 4. Create employment relationship
+INSERT DATA {
+    :jane :worksFor :techCorp ;
+          :locatedIn :sanFrancisco .
+}
+
+# 5. Create friendship (symmetric relationship)
+INSERT DATA {
+    :john :knows :jane .
+}
+
+# 6. Insert multiple related entities at once
+INSERT DATA {
+    :bob rdf:type :Person ;
+         :hasName "Bob Johnson" ;
+         :hasAge 35 ;
+         :hasEmail "bob@example.com" ;
+         :worksFor :acmeCorp ;
+         :locatedIn :newYork ;
+         :knows :john .
+         
+    :startupInc rdf:type :Organization ;
+                :hasName "Startup Inc." ;
+                :foundedYear "2020"^^xsd:gYear ;
+                :locatedIn :sanFrancisco .
+}
+
+# 7. Update existing data - change John's age
+DELETE WHERE {
+    :john :hasAge ?age .
+} ;
+INSERT DATA {
+    :john :hasAge 31 .
+}
+
+# 8. Update with conditional logic - add email if missing
+INSERT {
+    ?person :hasEmail ?email .
+}
+WHERE {
+    ?person rdf:type :Person ;
+            :hasName ?name .
+    FILTER NOT EXISTS { ?person :hasEmail ?existingEmail }
+    BIND(CONCAT(LCASE(REPLACE(?name, " ", ".")), "@company.com") as ?email)
+}
+
+# 9. Delete and re-insert with modified data
+DELETE {
+    ?org :foundedYear ?year .
+}
+INSERT {
+    ?org :foundedYear ?newYear .
+}
+WHERE {
+    ?org rdf:type :Organization ;
+         :hasName "ACME Corporation" ;
+         :foundedYear ?year .
+    BIND("1949"^^xsd:gYear as ?newYear)
+}
+
+# 10. Bulk insert from pattern matching
+# Add "Senior" title to persons over 30
+INSERT {
+    ?person :hasTitle "Senior" .
+}
+WHERE {
+    ?person rdf:type :Person ;
+            :hasAge ?age .
+    FILTER(?age > 30)
+    FILTER NOT EXISTS { ?person :hasTitle ?title }
+}
+
+# 11. Insert derived data
+# Create "colleagues" relationships for people in the same organization
+INSERT {
+    ?person1 :colleagueOf ?person2 .
+}
+WHERE {
+    ?person1 rdf:type :Person ;
+             :worksFor ?org .
+    ?person2 rdf:type :Person ;
+             :worksFor ?org .
+    FILTER(?person1 != ?person2)
+    FILTER NOT EXISTS { ?person1 :colleagueOf ?person2 }
+}
+
+# 12. Insert new class definition
+INSERT DATA {
+    :Project rdf:type owl:Class ;
+             rdfs:subClassOf :Entity ;
+             rdfs:label "Project"@en ;
+             rdfs:comment "A planned piece of work or activity"@en .
+             
+    :leadsProject rdf:type owl:ObjectProperty ;
+                  rdfs:label "leads project"@en ;
+                  rdfs:comment "Indicates that a person leads a project"@en ;
+                  rdfs:domain :Person ;
+                  rdfs:range :Project .
+                  
+    :hasDeadline rdf:type owl:DatatypeProperty ;
+                 rdfs:label "has deadline"@en ;
+                 rdfs:comment "The deadline for a project"@en ;
+                 rdfs:domain :Project ;
+                 rdfs:range xsd:date .
+}

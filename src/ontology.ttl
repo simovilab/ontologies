@@ -1,0 +1,102 @@
+@prefix : <http://example.org/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# Ontology Metadata
+: rdf:type owl:Ontology ;
+    dc:title "Example Ontology" ;
+    dc:description "A sample ontology for demonstration purposes" ;
+    dc:creator "Your Name" ;
+    dcterms:created "2025-08-26"^^xsd:date ;
+    dcterms:modified "2025-08-26"^^xsd:date ;
+    owl:versionInfo "1.0.0" .
+
+# Classes
+:Entity rdf:type owl:Class ;
+    rdfs:label "Entity"@en ;
+    rdfs:comment "Base class for all entities in the ontology"@en .
+
+:Person rdf:type owl:Class ;
+    rdfs:subClassOf :Entity ;
+    rdfs:label "Person"@en ;
+    rdfs:comment "A human being"@en .
+
+:Organization rdf:type owl:Class ;
+    rdfs:subClassOf :Entity ;
+    rdfs:label "Organization"@en ;
+    rdfs:comment "An organized body of people with a particular purpose"@en .
+
+:Location rdf:type owl:Class ;
+    rdfs:subClassOf :Entity ;
+    rdfs:label "Location"@en ;
+    rdfs:comment "A particular place or position"@en .
+
+# Object Properties
+:locatedIn rdf:type owl:ObjectProperty ;
+    rdfs:label "located in"@en ;
+    rdfs:comment "Indicates that an entity is located in a specific location"@en ;
+    rdfs:domain :Entity ;
+    rdfs:range :Location .
+
+:worksFor rdf:type owl:ObjectProperty ;
+    rdfs:label "works for"@en ;
+    rdfs:comment "Indicates that a person works for an organization"@en ;
+    rdfs:domain :Person ;
+    rdfs:range :Organization .
+
+:knows rdf:type owl:ObjectProperty ;
+    rdfs:label "knows"@en ;
+    rdfs:comment "Indicates that a person knows another person"@en ;
+    rdfs:domain :Person ;
+    rdfs:range :Person ;
+    rdf:type owl:SymmetricProperty .
+
+# Data Properties
+:hasName rdf:type owl:DatatypeProperty ;
+    rdfs:label "has name"@en ;
+    rdfs:comment "The name of an entity"@en ;
+    rdfs:domain :Entity ;
+    rdfs:range xsd:string .
+
+:hasAge rdf:type owl:DatatypeProperty ;
+    rdfs:label "has age"@en ;
+    rdfs:comment "The age of a person in years"@en ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:nonNegativeInteger .
+
+:hasEmail rdf:type owl:DatatypeProperty ;
+    rdfs:label "has email"@en ;
+    rdfs:comment "The email address of a person"@en ;
+    rdfs:domain :Person ;
+    rdfs:range xsd:string .
+
+:foundedYear rdf:type owl:DatatypeProperty ;
+    rdfs:label "founded year"@en ;
+    rdfs:comment "The year an organization was founded"@en ;
+    rdfs:domain :Organization ;
+    rdfs:range xsd:gYear .
+
+# Individuals (Example instances)
+:john rdf:type :Person ;
+    :hasName "John Doe" ;
+    :hasAge 30 ;
+    :hasEmail "john.doe@example.com" .
+
+:acmeCorp rdf:type :Organization ;
+    :hasName "ACME Corporation" ;
+    :foundedYear "1950"^^xsd:gYear .
+
+:newYork rdf:type :Location ;
+    :hasName "New York" .
+
+# Relationships
+:john :worksFor :acmeCorp ;
+       :locatedIn :newYork .
+
+:acmeCorp :locatedIn :newYork .

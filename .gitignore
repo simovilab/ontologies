@@ -1,0 +1,45 @@
+# Fuseki database files
+databases/
+*.db
+*.tdb
+*.tdb2
+
+# Backup files
+backups/
+
+# Log files
+*.log
+fuseki.log*
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Java class files (if using custom Java tools)
+*.class
+
+# Generated documentation
+docs/generated/
+
+# Environment variables
+.env
+.env.local
+
+# Lock files
+*.lock
+
+# Test output
+test-results/
+coverage/

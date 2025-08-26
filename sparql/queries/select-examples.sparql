@@ -1,0 +1,98 @@
+# Example SELECT queries for the ontology
+
+PREFIX : <http://example.org/ontology#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+
+# 1. Get all persons with their names and ages
+# Query: List all persons
+SELECT ?person ?name ?age
+WHERE {
+    ?person rdf:type :Person .
+    ?person :hasName ?name .
+    OPTIONAL { ?person :hasAge ?age }
+}
+
+# 2. Get all organizations and their founding years
+# Query: List organizations with founding years
+SELECT ?org ?name ?founded
+WHERE {
+    ?org rdf:type :Organization .
+    ?org :hasName ?name .
+    OPTIONAL { ?org :foundedYear ?founded }
+}
+
+# 3. Find all employment relationships
+# Query: Who works for whom
+SELECT ?person ?personName ?org ?orgName
+WHERE {
+    ?person rdf:type :Person ;
+            :hasName ?personName ;
+            :worksFor ?org .
+    ?org :hasName ?orgName .
+}
+
+# 4. Get all entities and their locations
+# Query: What is located where
+SELECT ?entity ?entityName ?location ?locationName
+WHERE {
+    ?entity :locatedIn ?location ;
+            :hasName ?entityName .
+    ?location :hasName ?locationName .
+}
+
+# 5. Count entities by type
+# Query: Statistics about entity types
+SELECT ?type (COUNT(?entity) as ?count)
+WHERE {
+    ?entity rdf:type ?type .
+    FILTER(?type != owl:NamedIndividual)
+}
+GROUP BY ?type
+ORDER BY DESC(?count)
+
+# 6. Find all classes and their direct subclasses
+# Query: Ontology structure exploration
+SELECT ?class ?subclass ?classLabel ?subclassLabel
+WHERE {
+    ?subclass rdfs:subClassOf ?class .
+    OPTIONAL { ?class rdfs:label ?classLabel }
+    OPTIONAL { ?subclass rdfs:label ?subclassLabel }
+}
+
+# 7. Get all properties and their domains/ranges
+# Query: Property overview
+SELECT ?property ?domain ?range ?label
+WHERE {
+    ?property rdf:type ?propType .
+    FILTER(?propType = owl:ObjectProperty || ?propType = owl:DatatypeProperty)
+    OPTIONAL { ?property rdfs:domain ?domain }
+    OPTIONAL { ?property rdfs:range ?range }
+    OPTIONAL { ?property rdfs:label ?label }
+}
+
+# 8. Find persons older than a certain age
+# Query: Age-based filtering (modify the age value as needed)
+SELECT ?person ?name ?age
+WHERE {
+    ?person rdf:type :Person ;
+            :hasName ?name ;
+            :hasAge ?age .
+    FILTER(?age > 25)
+}
+
+# 9. Get all triples for a specific individual
+# Query: Complete information about John
+SELECT ?property ?value
+WHERE {
+    :john ?property ?value .
+}
+
+# 10. Find all symmetric properties and their instances
+# Query: Symmetric relationships
+SELECT ?prop ?subject ?object
+WHERE {
+    ?prop rdf:type owl:SymmetricProperty .
+    ?subject ?prop ?object .
+}

@@ -1,0 +1,193 @@
+# Example CONSTRUCT queries for the ontology
+
+PREFIX : <http://example.org/ontology#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX schema: <http://schema.org/>
+
+# 1. Convert to FOAF format
+CONSTRUCT {
+    ?person rdf:type foaf:Person ;
+            foaf:name ?name ;
+            foaf:age ?age ;
+            foaf:mbox ?email .
+}
+WHERE {
+    ?person rdf:type :Person ;
+            :hasName ?name .
+    OPTIONAL { ?person :hasAge ?age }
+    OPTIONAL { ?person :hasEmail ?email }
+}
+
+# 2. Create simplified organization graph
+CONSTRUCT {
+    ?org rdf:type schema:Organization ;
+         schema:name ?name ;
+         schema:foundingDate ?founded ;
+         schema:employee ?person .
+}
+WHERE {
+    ?org rdf:type :Organization ;
+         :hasName ?name .
+    OPTIONAL { ?org :foundedYear ?founded }
+    OPTIONAL {
+        ?person :worksFor ?org .
+    }
+}
+
+# 3. Create location-based graph
+CONSTRUCT {
+    ?location rdf:type schema:Place ;
+              schema:name ?name ;
+              schema:containsPlace ?entity .
+}
+WHERE {
+    ?location rdf:type :Location ;
+              :hasName ?name .
+    OPTIONAL {
+        ?entity :locatedIn ?location .
+    }
+}
+
+# 4. Create social network graph
+CONSTRUCT {
+    ?person1 foaf:knows ?person2 ;
+             foaf:name ?name1 .
+    ?person2 foaf:name ?name2 .
+}
+WHERE {
+    ?person1 :knows ?person2 ;
+             :hasName ?name1 .
+    ?person2 :hasName ?name2 .
+}
+
+# 5. Create hierarchical class structure
+CONSTRUCT {
+    ?subclass rdfs:subClassOf ?superclass ;
+              rdfs:label ?subLabel .
+    ?superclass rdfs:label ?superLabel .
+}
+WHERE {
+    ?subclass rdfs:subClassOf ?superclass .
+    OPTIONAL { ?subclass rdfs:label ?subLabel }
+    OPTIONAL { ?superclass rdfs:label ?superLabel }
+}
+
+# 6. Create property definition graph
+CONSTRUCT {
+    ?property rdf:type ?propType ;
+              rdfs:label ?label ;
+              rdfs:domain ?domain ;
+              rdfs:range ?range ;
+              rdfs:comment ?comment .
+}
+WHERE {
+    ?property rdf:type ?propType .
+    FILTER(?propType = owl:ObjectProperty || ?propType = owl:DatatypeProperty)
+    OPTIONAL { ?property rdfs:label ?label }
+    OPTIONAL { ?property rdfs:domain ?domain }
+    OPTIONAL { ?property rdfs:range ?range }
+    OPTIONAL { ?property rdfs:comment ?comment }
+}
+
+# 7. Create employment relationships graph
+CONSTRUCT {
+    ?person schema:worksFor ?org ;
+            schema:name ?personName ;
+            schema:workLocation ?location .
+    ?org schema:name ?orgName .
+    ?location schema:name ?locationName .
+}
+WHERE {
+    ?person :worksFor ?org ;
+            :hasName ?personName .
+    ?org :hasName ?orgName .
+    OPTIONAL {
+        ?person :locatedIn ?location .
+        ?location :hasName ?locationName .
+    }
+}
+
+# 8. Create inference graph - derive colleague relationships
+CONSTRUCT {
+    ?person1 :colleagueOf ?person2 .
+}
+WHERE {
+    ?person1 rdf:type :Person ;
+             :worksFor ?org .
+    ?person2 rdf:type :Person ;
+             :worksFor ?org .
+    FILTER(?person1 != ?person2)
+}
+
+# 9. Create age-based categorization
+CONSTRUCT {
+    ?person :ageCategory ?category ;
+            :hasName ?name ;
+            :hasAge ?age .
+}
+WHERE {
+    ?person rdf:type :Person ;
+            :hasName ?name ;
+            :hasAge ?age .
+    BIND(
+        IF(?age < 25, "Young",
+        IF(?age < 50, "Middle-aged", "Senior"))
+        as ?category
+    )
+}
+
+# 10. Create summary statistics graph
+CONSTRUCT {
+    :PersonCount rdf:type :Statistic ;
+                 :hasValue ?personCount .
+    :OrganizationCount rdf:type :Statistic ;
+                       :hasValue ?orgCount .
+    :LocationCount rdf:type :Statistic ;
+                   :hasValue ?locationCount .
+}
+WHERE {
+    {
+        SELECT (COUNT(DISTINCT ?person) as ?personCount) WHERE {
+            ?person rdf:type :Person .
+        }
+    }
+    {
+        SELECT (COUNT(DISTINCT ?org) as ?orgCount) WHERE {
+            ?org rdf:type :Organization .
+        }
+    }
+    {
+        SELECT (COUNT(DISTINCT ?location) as ?locationCount) WHERE {
+            ?location rdf:type :Location .
+        }
+    }
+}
+
+# 11. Create entity graph with all properties
+CONSTRUCT {
+    ?entity ?property ?value ;
+            rdf:type ?type .
+}
+WHERE {
+    ?entity rdf:type ?type ;
+            ?property ?value .
+    FILTER(?type != owl:NamedIndividual)
+    FILTER(?property != rdf:type)
+}
+
+# 12. Create transformed graph with new namespace
+CONSTRUCT {
+    ?newEntity rdf:type ?type ;
+               ?newProperty ?value .
+}
+WHERE {
+    ?entity rdf:type ?type ;
+            ?property ?value .
+    FILTER(?type != owl:NamedIndividual)
+    FILTER(?property != rdf:type)
+    BIND(IRI(CONCAT("http://transformed.example.org/", STRAFTER(STR(?entity), "#"))) as ?newEntity)
+    BIND(IRI(CONCAT("http://transformed.example.org/", STRAFTER(STR(?property), "#"))) as ?newProperty)
+}

@@ -1,0 +1,82 @@
+@prefix : <http://example.org/ontology#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Additional Persons
+:alice rdf:type :Person ;
+       :hasName "Alice Johnson" ;
+       :hasAge 28 ;
+       :hasEmail "alice.johnson@techcorp.com" ;
+       :locatedIn :sanFrancisco .
+
+:bob rdf:type :Person ;
+     :hasName "Bob Smith" ;
+     :hasAge 45 ;
+     :hasEmail "bob.smith@acme.com" ;
+     :locatedIn :newYork .
+
+:carol rdf:type :Person ;
+       :hasName "Carol Brown" ;
+       :hasAge 32 ;
+       :hasEmail "carol.brown@startup.com" ;
+       :locatedIn :austin .
+
+:david rdf:type :Person ;
+       :hasName "David Wilson" ;
+       :hasAge 29 ;
+       :hasEmail "david.wilson@techcorp.com" ;
+       :locatedIn :sanFrancisco .
+
+# Additional Organizations
+:techCorp rdf:type :Organization ;
+          :hasName "Tech Corporation" ;
+          :foundedYear "2005"^^xsd:gYear ;
+          :locatedIn :sanFrancisco .
+
+:startupInc rdf:type :Organization ;
+            :hasName "Startup Inc" ;
+            :foundedYear "2020"^^xsd:gYear ;
+            :locatedIn :austin .
+
+:globalCorp rdf:type :Organization ;
+            :hasName "Global Corporation" ;
+            :foundedYear "1985"^^xsd:gYear ;
+            :locatedIn :newYork .
+
+# Additional Locations
+:sanFrancisco rdf:type :Location ;
+              :hasName "San Francisco" .
+
+:austin rdf:type :Location ;
+        :hasName "Austin" .
+
+:seattle rdf:type :Location ;
+         :hasName "Seattle" .
+
+:london rdf:type :Location ;
+        :hasName "London" .
+
+# Employment Relationships
+:alice :worksFor :techCorp .
+:bob :worksFor :acmeCorp .
+:carol :worksFor :startupInc .
+:david :worksFor :techCorp .
+
+# Friendship/Knowledge Relationships
+:alice :knows :david .
+:bob :knows :john .
+:carol :knows :alice .
+:david :knows :john .
+:alice :knows :carol .
+
+# Organization locations
+:techCorp :locatedIn :sanFrancisco .
+:startupInc :locatedIn :austin .
+:globalCorp :locatedIn :newYork .
+
+# Additional location relationships
+:bob :locatedIn :newYork .
+:carol :locatedIn :austin .
+:david :locatedIn :sanFrancisco .
